@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>バス釣りゲーム</title>
+<meta name="claude:search" content="夏の湖でブラックバスを釣る2Dブラウザゲーム。ボートで湖を自由に走り、魚探に映る魚の影と地形から釣り場を選ぶ。横から見た水中でルアーを動かして食わせ、糸の張りを保って寄せる。1日約5分で、上位3匹の合計重量の自己ベストを目指す。ルアー5種。釣りゲーム、フィッシングゲーム。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+</head>
+<body data-phase="aim" data-screen="title">
+<main id="stage" aria-label="釣り場"></main>
+
+<header>
+  <div class="place">
+    <p class="now"><b id="clock">5:00</b><span id="place"></span></p>
+    <p id="conditions"></p>
+  </div>
+  <div class="side">
+    <p class="score"><span>上位3匹</span><b id="total">0 g</b></p>
+    <button id="menu" type="button">メニュー</button>
+  </div>
+</header>
+
+<p id="tip" role="status"></p>
+<p id="strike" aria-hidden="true">合わせろ!</p>
+
+<section id="deck">
+  <div class="map" id="driveBox"><p><b id="here"></b>水深 <b id="water"></b></p><button id="fishHere" class="go" type="button">ここで釣る</button></div>
+  <div class="map" id="faceBox"><p>投げる向きを選ぶ</p><button id="unface" type="button">操縦に戻る</button></div>
+  <div id="aimBox">
+    <div class="moves"><button id="move" type="button">ボートで移る</button><button id="turn" type="button">向きを変える</button></div>
+    <div class="lures" id="lures" role="group" aria-label="使うルアー"></div>
+  </div>
+  <div class="gauge" id="powerBox"><span>飛距離</span><div class="bar"><i id="power"></i></div><b id="distance">0 m</b></div>
+  <div class="work"><span>ボートまで <b id="range"></b></span><span>深さ <b id="depth"></b></span><button id="recall" type="button">回収する</button></div>
+  <div class="gauge tension" id="tensionBox"><span>糸の張り</span><div class="bar"><i id="tension"></i></div><b id="fightWord"></b></div>
+</section>
+<button id="flick" type="button">竿先</button>
+
+<div id="mini" aria-hidden="true"><canvas id="miniMap"></canvas><i id="miniBoat"></i></div>
+
+<div id="title" class="sheet clear">
+  <div role="dialog" aria-labelledby="titleName">
+    <h1 id="titleName">バス釣り</h1>
+    <p id="titleRecord"></p>
+    <button id="resume" class="go" type="button" hidden></button>
+    <button id="newDay" class="go" type="button">新しい1日を始める</button>
+  </div>
+</div>
+
+<div id="prep" class="sheet full" hidden>
+  <div role="dialog" aria-labelledby="prepTitle">
+    <h2 id="prepTitle"></h2>
+    <div class="cols"><div>
+    <p class="weather"><b id="prepWeather"></b><span id="prepWater"></span></p>
+    <p id="prepHint"></p>
+    <canvas id="prepMap" role="img" aria-label="湖の地図"></canvas>
+    </div><div>
+    <h3>持っていくルアー <small id="kitCount"></small></h3>
+    <div id="picks" class="picks" role="group" aria-label="持っていくルアー"></div>
+    </div></div>
+    <div class="row"><button id="prepBack" type="button">戻る</button><button id="go" class="go" type="button"></button></div>
+  </div>
+</div>
+
+<div id="howto" class="sheet dim" hidden>
+  <div role="dialog" aria-labelledby="howtoTitle">
+    <h2 id="howtoTitle"></h2>
+    <dl id="keys"></dl>
+    <button id="continue" class="go" type="button"></button>
+    <div class="row" id="menuRow"><button id="sound" type="button" aria-pressed="true"></button><button id="toTitle" type="button">タイトルへ戻る</button></div>
+  </div>
+</div>
+
+<div id="card" class="sheet" hidden>
+  <div role="dialog" aria-labelledby="cardTitle">
+    <h2 id="cardTitle"></h2>
+    <canvas id="cardFish" width="480" height="192" aria-hidden="true"></canvas>
+    <p class="big"><b id="cardLength"></b><b id="cardWeight"></b></p>
+    <p id="cardNote"></p>
+    <button id="next" class="go" type="button">次の一投へ</button>
+  </div>
+</div>
+
+<div id="result" class="sheet dim" hidden>
+  <div role="dialog" aria-labelledby="resultTitle">
+    <h2 id="resultTitle">今日の釣果</h2>
+    <p class="big"><b id="resultTotal"></b></p>
+    <p id="resultBest"></p>
+    <ol id="resultList"></ol>
+    <button id="again" class="go" type="button">もう1日釣る</button>
+    <div class="row"><button id="resultHome" type="button">タイトルへ戻る</button></div>
+  </div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+:root {
+  color-scheme: light;
+  --ink: #0b2f36;
+  --paper: #fff8e6;
+  --coral: #e8452c;
+  --deep: #0c3a44;
+  --gut: max(16px, env(safe-area-inset-left, 0px));
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0; overflow: hidden; background: #7cc7cf; color: var(--ink);
+  font: 500 16px/1.5 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+h1, h2, .big, #strike, .score b, .now b { font-family: 'RocknRoll One', 'Hiragino Maru Gothic ProN', sans-serif; font-weight: 400; }
+p, h1, h2, h3, dl, dd, ol { margin: 0; }
+ol { padding: 0; list-style: none; }
+b { font-weight: 700; }
+#stage { position: fixed; inset: 0; touch-action: none; cursor: crosshair; }
+#stage canvas { display: block; }
+
+button {
+  font: inherit; font-weight: 700; color: var(--ink); background: var(--paper);
+  border: 0; border-radius: 12px; min-height: 44px; padding: 6px 14px; cursor: pointer; touch-action: manipulation;
+}
+button:hover { background: #fff; }
+button:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+
+header {
+  position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) var(--gut) 0; pointer-events: none;
+}
+header button { pointer-events: auto; }
+.now { display: flex; align-items: baseline; gap: 10px; font-weight: 700; }
+.now b { font-size: 24px; line-height: 1.2; min-width: 3.1em; }
+#conditions { font-size: 14px; }
+/* 遊んでいるときだけ、釣り場の情報を出す */
+body:not([data-screen=play]) :is(header, #tip, #deck, #flick, #mini) { visibility: hidden; }
+.side { display: flex; align-items: center; gap: 8px; }
+.score { text-align: right; line-height: 1.15; }
+.score span { display: block; font-size: 13px; }
+.score b { font-size: 20px; white-space: nowrap; }
+
+#tip {
+  position: fixed; left: 50%; top: 84px; translate: -50% 0; width: max-content; max-width: min(92vw, 560px);
+  padding: 8px 16px; border-radius: 12px; background: var(--deep); color: #fff; font-weight: 700; text-align: center; text-wrap: balance;
+  pointer-events: none; transition: opacity .25s;
+}
+#tip:empty { opacity: 0; }
+#strike {
+  position: fixed; left: 50%; top: 40%; translate: -50% -50%; font-size: clamp(44px, 11vw, 84px); line-height: 1;
+  color: var(--coral); -webkit-text-stroke: 10px var(--paper); paint-order: stroke fill; white-space: nowrap;
+  pointer-events: none; visibility: hidden;
+}
+[data-phase=bite] #strike { visibility: visible; }
+
+#deck {
+  position: fixed; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; pointer-events: none;
+  padding: 0 var(--gut) max(16px, env(safe-area-inset-bottom, 0px));
+}
+#deck > * { pointer-events: auto; }
+#deck > * { display: none; }
+[data-phase=drive] #deck #driveBox, [data-phase=face] #deck #faceBox, [data-phase=aim] #deck #aimBox, [data-phase=charge] #deck #powerBox, [data-phase=work] #deck .work, [data-phase=fight] #deck #tensionBox { display: flex; }
+.map { align-items: center; gap: 16px; background: var(--paper); border-radius: 16px; padding: 8px 8px 8px 18px; }
+.map p { font-size: 14px; line-height: 1.3; }
+.map b { font-size: 17px; }
+#here { display: block; }
+#water { display: inline-block; min-width: 3.2em; }
+.map .go { width: auto; margin: 0; padding: 6px 26px; }
+#unface { background: #dcebe2; }
+.moves { display: flex; gap: 10px; }
+#mini { position: fixed; right: var(--gut); top: 66px; width: 132px; border: 3px solid var(--paper); border-radius: 10px; overflow: hidden; pointer-events: none; display: none; }
+#mini canvas { display: block; width: 100%; height: auto; }
+#miniBoat { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--coral); border: 2px solid var(--paper); }
+[data-phase=drive] #mini.on, [data-phase=face] #mini.on { display: block; }
+[data-phase=drive] #stage, [data-phase=face] #stage { cursor: pointer; }
+#aimBox { flex-direction: column; align-items: center; gap: 10px; width: min(100%, 760px); }
+.lures { display: flex; gap: 10px; width: 100%; }
+.lures button { flex: 1; display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 0 10px; text-align: left; padding: 8px 12px; line-height: 1.3; }
+.lures svg { grid-row: span 2; width: 52px; height: 44px; }
+.lures small { text-wrap: balance; font-size: 13px; font-weight: 500; }
+.lures [aria-pressed=true] { background: var(--deep); color: #fff; }
+.gauge, .work { align-items: center; gap: 14px; background: var(--paper); border-radius: 14px; padding: 10px 16px; font-weight: 700; }
+.gauge { width: min(100%, 520px); pointer-events: none !important; }
+.gauge > span { flex: none; font-size: 14px; }
+.gauge > b { flex: none; min-width: 4.5em; text-align: right; }
+.bar { position: relative; flex: 1; height: 20px; border-radius: 10px; background: #cfe0d6; overflow: hidden; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--coral); }
+/* 緩みすぎ、ちょうどよい、切れる寸前 */
+.tension .bar { background: linear-gradient(90deg, #6fb5dc 0 11%, #69bd7a 11% 68%, #f0b63c 68% 77%, #e8452c 77%); }
+.tension .bar i { background: var(--ink); width: 6px !important; border-radius: 3px; box-shadow: 0 0 0 2px var(--paper); }
+.work { gap: 18px; padding: 8px 8px 8px 16px; }
+.work span { white-space: nowrap; font-size: 14px; }
+.work b { font-size: 18px; font-variant-numeric: tabular-nums; }
+#recall { background: #dcebe2; }
+
+#flick {
+  position: fixed; right: var(--gut); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: 92px; height: 92px; border-radius: 50%;
+  font-size: 18px; padding: 0; display: none;
+}
+[data-phase=work] #flick, [data-phase=bite] #flick { display: block; }
+[data-phase=bite] #flick { background: var(--coral); color: #fff; }
+
+.sheet { position: fixed; inset: 0; display: grid; place-items: end center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px)); overflow: auto; }
+.sheet[hidden], [hidden] { display: none !important; }
+.sheet > div { width: min(100%, 520px); background: var(--paper); border-radius: 20px; padding: 22px 24px 24px; margin-top: auto; }
+.dim { background: rgb(12 58 68 / .42); }
+.dim > div { margin: auto; }
+.sheet h2 { font-size: 26px; line-height: 1.2; }
+.sheet h3 { font-size: 16px; margin: 18px 0 8px; }
+.sheet h3 small { font-size: 14px; font-weight: 500; }
+.go { width: 100%; min-height: 52px; background: var(--coral); color: #fff; font-size: 18px; margin-top: 16px; }
+.go:hover { background: #cf3820; }
+.go:disabled { background: #c9c4b2; color: #4d4a3e; cursor: default; }
+.row { display: flex; gap: 10px; margin-top: 12px; }
+.row > * { flex: 1; margin: 0; }
+.row button:not(.go) { background: #dcebe2; }
+.row button:not(.go):hover { background: #cbe0d4; }
+
+/* タイトルは釣り場の景色をそのまま見せる */
+.clear > div { background: none; padding: 0 0 20px; display: grid; gap: 12px; text-align: center; }
+.clear h1 { font-size: clamp(60px, 15vw, 120px); line-height: 1.05; color: var(--paper); -webkit-text-stroke: 12px var(--deep); paint-order: stroke fill; }
+#titleRecord { justify-self: center; background: var(--deep); color: #fff; border-radius: 12px; padding: 8px 16px; font-weight: 700; }
+.clear .go { margin: 0; }
+#resume:not([hidden]) + .go { background: var(--paper); color: var(--ink); }
+
+.full { background: #2f8f8c; place-items: center; }
+.full > div { width: min(100%, 980px); margin: auto; }
+.weather { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; margin-top: 4px; }
+.weather b { font-size: 18px; }
+[data-phase=drive] .place, [data-phase=face] .place, [data-phase=drive] .score, [data-phase=face] .score { background: var(--paper); border-radius: 12px; padding: 5px 12px; }
+.cols { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 0 24px; }
+.cols h3 { margin-top: 4px; }
+#prepMap { width: 100%; height: auto; display: block; border-radius: 12px; margin-top: 12px; }
+.picks button { background: #e9f1e4; text-align: left; line-height: 1.4; }
+.picks small { font-size: 13px; font-weight: 500; }
+.picks [aria-pressed=true] { background: var(--deep); color: #fff; }
+.picks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.picks button { display: grid; grid-template-columns: 52px 1fr; gap: 0 12px; align-items: center; padding: 8px 12px; }
+.picks canvas, .lures canvas { grid-row: span 2; width: 52px; height: 44px; }
+
+#cardFish { display: block; width: min(300px, 80%); margin: -4px auto 4px; }
+.big { display: flex; gap: 24px; font-size: 38px; line-height: 1.3; }
+.big b { font-weight: 400; }
+#resultList { margin-top: 12px; }
+#resultList li { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: baseline; padding: 8px 0; border-top: 1px solid #d9d0b4; }
+#resultList b { min-width: 5em; }
+#resultList span { font-size: 14px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin-top: 14px; }
+dt { font-weight: 700; white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .now { flex-wrap: wrap; gap: 0 10px; }
+  .now b { font-size: 20px; }
+  #conditions { font-size: 13px; }
+  .score b { font-size: 17px; }
+  .side { flex-wrap: wrap; justify-content: flex-end; }
+  .score { width: 100%; display: flex; justify-content: flex-end; align-items: baseline; gap: 8px; }
+  .side { flex: 1; }
+  .score { width: auto; }
+  .side { flex-direction: column; align-items: flex-end; flex-wrap: nowrap; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .cols h3 { margin-top: 16px; }
+  #tip { top: 118px; }
+  #mini { top: auto; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); width: 112px; }
+  .lures { gap: 6px; }
+  .lures button { grid-template-columns: 1fr; text-align: center; justify-items: center; align-content: start; padding: 8px 2px; font-size: 14px; }
+  .lures canvas { grid-row: auto; }
+  .lures small { display: none; }
+  .sheet > div { padding: 18px 18px 20px; }
+  .clear > div { padding: 0 0 8px; }
+  .picks { grid-template-columns: 1fr; }
+}
+@media (max-height: 460px) {
+  #conditions { display: none; }
+  #tip { top: 64px; }
+  #flick { bottom: 74px; width: 76px; height: 76px; }
+  #aimBox { flex-direction: row; }
+  .moves { flex-direction: column; gap: 6px; flex: none; }
+  #mini { top: 62px; width: 100px; }
+  .lures small { display: none; }
+  .clear h1 { font-size: 64px; }
+  .clear > div { width: min(100%, 620px); padding: 0; }
+  dl { gap: 2px 16px; margin-top: 8px; font-size: 15px; }
+  .sheet .go { min-height: 44px; }
+  .sheet > div { padding: 14px 20px; }
+  #cardFish { width: 150px; }
+}
